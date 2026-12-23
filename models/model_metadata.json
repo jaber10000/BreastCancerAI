@@ -1,0 +1,44 @@
+{
+  "project": "BUSI reliability-aware breast ultrasound classification research prototype",
+  "research_questions": [
+    "Does confidence calibration and uncertainty-aware selective prediction improve reliability?",
+    "How do common image-quality variations affect classification performance and uncertainty?"
+  ],
+  "classes": [
+    "benign",
+    "malignant",
+    "normal"
+  ],
+  "image_size": 256,
+  "input_format": "RGB",
+  "input_range": [
+    0,
+    255
+  ],
+  "preprocessing": "resize_rgb: grayscale decode, resize to 256x256, optional CLAHE clipLimit=1.5, then 3-channel RGB float32. Do not externally normalize; model preprocessing is included in the backbones.",
+  "training_balance": {
+    "enabled": true,
+    "strategy": "oversample",
+    "scope": "training split only",
+    "method": "random oversampling with replacement to the majority-class count"
+  },
+  "ensemble": {
+    "type": "weighted_probability_average",
+    "efficientnet_weight": 0.0,
+    "mobilenet_weight": 1.0
+  },
+  "calibration": {
+    "method": "temperature_scaling",
+    "temperature": 1.2184602137698537
+  },
+  "selective_prediction": {
+    "method": "maximum_calibrated_probability_threshold",
+    "confidence_threshold": 0.8177299413988975,
+    "target_calibration_risk": 0.15
+  },
+  "model_files": {
+    "efficientnet": "efficientnetb0_busi.keras",
+    "mobilenet": "mobilenetv3small_busi.keras"
+  },
+  "warning": "Research prototype only; not a standalone clinical diagnosis."
+}

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUSI Reliability Lab</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="shell">
+  <header class="topbar"><div class="brand"><div class="logo">✦</div><div><strong>BUSI Reliability Lab</strong><small>Breast Ultrasound · Research Prototype</small></div></div><span class="status"><i></i> Model loaded</span></header>
+  <section class="hero"><div class="eyebrow">THESIS DEMONSTRATION</div><h1>Classification with<br><span>confidence & reliability</span></h1><p>Explore model predictions, calibrated confidence, uncertainty, and how simulated image-quality changes affect results.</p></section>
+  <main class="grid">
+    <section class="panel upload-panel"><div class="panel-head"><div><h2>Image input</h2><p>Upload a breast ultrasound image to begin.</p></div><span class="step">01</span></div>
+      <div class="dropzone" id="dropzone"><input type="file" id="fileInput" accept="image/png,image/jpeg,image/jpg"><div class="upload-icon">↑</div><b>Drop an image here or <span>browse</span></b><small>PNG or JPG · Max 20 MB</small></div>
+      <div class="preview-wrap" id="previewWrap" hidden><img id="preview" alt="Uploaded ultrasound preview"><div class="preview-footer"><span id="fileName"></span><button class="text-button" id="removeBtn">Remove</button></div></div>
+      <label class="field-label" for="modelSelect">Model configuration</label><select id="modelSelect"><option value="final">Saved final configuration (MobileNet weighted)</option><option value="mobilenet">MobileNetV3Small</option><option value="efficientnet">EfficientNetB0</option></select>
+      <button class="primary" id="predictBtn" disabled>Analyze image <span>→</span></button><div class="loading" id="loading" hidden><div class="spinner"></div>Running model inference…</div>
+      <div class="note">Image processing follows the notebook: grayscale decoding, conservative black-border crop, 256×256 resize, RGB conversion. No external normalization.</div>
+    </section>
+    <section class="panel results-panel"><div class="panel-head"><div><h2>Prediction results</h2><p>Classification and reliability indicators.</p></div><span class="step">02</span></div>
+      <div id="emptyState" class="empty"><div class="empty-symbol">◎</div><strong>Waiting for image</strong><span>Your results will appear here.</span></div>
+      <div id="resultContent" hidden>
+        <div class="prediction-card"><div><small>Predicted class</small><h3 id="predClass">—</h3><span id="decisionBadge" class="decision">—</span></div><div class="confidence"><strong id="confidence">—</strong><small>Calibrated confidence</small></div></div>
+        <div class="metric-row"><div class="metric"><small>Predictive entropy</small><strong id="entropy">—</strong><span>Lower = less uncertainty</span></div><div class="metric"><small>Review threshold</small><strong id="threshold">—</strong><span>Saved calibration setting</span></div></div>
+        <div class="prob-title"><h3>Class probabilities</h3><small>Temperature-scaled</small></div><div id="probBars"></div>
+        <div class="result-warning" id="warning"></div><p class="model-caption" id="modelCaption"></p>
+        <div class="result-actions"><button class="secondary" id="gradcamBtn" disabled>Generate Grad-CAM ↗</button><button class="secondary" id="reportBtn" disabled>Download PDF report ↓</button></div>
+        <div class="gradcam-wrap" id="gradcamWrap" hidden><div class="prob-title"><h3>Grad-CAM Visualization</h3><small>Qualitative attention map</small></div><img id="gradcamImage" alt="Grad-CAM heatmap overlay"><p class="note" id="gradcamNote"></p></div>
+      </div>
+    </section>
+    <section class="panel robustness-panel"><div class="panel-head"><div><h2>Robustness sandbox</h2><p>Apply synthetic degradation and compare predictions.</p></div><span class="step">03</span></div>
+      <div class="robust-controls"><div><label class="field-label">Corruption</label><select id="corruption"><option value="gaussian_noise">Gaussian noise</option><option value="speckle">Speckle noise</option><option value="blur">Gaussian blur</option><option value="brightness">Brightness shift</option><option value="contrast">Contrast change</option></select></div><div><label class="field-label">Severity</label><select id="severity"><option value="mild">Mild</option><option value="moderate">Moderate</option><option value="strong">Strong</option></select></div></div>
+      <button class="secondary" id="robustBtn" disabled>Run robustness comparison ↗</button><div id="robustResults" hidden><div class="compare-grid"><div class="compare-card"><small>Original</small><strong id="origClass">—</strong><span id="origConf">—</span></div><div class="compare-card altered"><small>Corrupted</small><strong id="corruptClass">—</strong><span id="corruptConf">—</span></div></div><div class="robust-summary" id="robustSummary"></div></div>
+      <div class="note">Synthetic corruptions are illustrative stress tests. Their severity levels are not clinical image-quality grades.</div>
+    </section>
+    <section class="panel info-panel"><div class="panel-head"><div><h2>Experiment settings</h2><p>Loaded from your saved thesis metadata.</p></div></div><div class="settings"><div><span>Image size</span><b>256 × 256 RGB</b></div><div><span>Calibration</span><b>Temperature scaling</b></div><div><span>Temperature (T)</span><b>{{ '%.5f'|format(temperature) }}</b></div><div><span>Confidence threshold</span><b>{{ '%.2f'|format(threshold*100) }}%</b></div><div><span>Classes</span><b>Benign · Malignant · Normal</b></div><div><span>Default selected backbone</span><b>MobileNetV3Small</b></div></div></section>
+  </main>
+  <footer>Research prototype only · Not a medical diagnosis · Do not use for clinical decisions</footer>
+</div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body></html>
