@@ -1,7 +1,8 @@
-Flask>=3.0,<4
-numpy>=1.26
-opencv-python-headless>=4.9
-Pillow>=10.0
-tensorflow>=2.20,<2.22
-reportlab>=4.1,<5
-gunicorn
+Flask==3.1.2
+requests>=2.31,<3
+gunicorn>=22,<24
+tensorflow==2.21.0
+numpy==2.4.6
+opencv-python-headless==5.1.0.95
+Pillow==13.0.0
+reportlab==4.5.1
